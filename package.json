@@ -1,0 +1,32 @@
+{
+  "name": "automation-hwg",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "playwright test",
+    "test:spec": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "report:html": "playwright show-report",
+    "report:generate": "allure generate ./allure-results",
+    "report:open": "allure open --host 127.0.0.1 ./allure-report"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simamz/automation-hwg.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/simamz/automation-hwg/issues"
+  },
+  "homepage": "https://github.com/simamz/automation-hwg#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "allure": "^3.34.1",
+    "allure-playwright": "^3.16.0",
+    "dotenv": "^18.0.10"
+  }
+}

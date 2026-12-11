@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+/test-data/login.local.json
+/playwright/.auth/
+**/storage-state*.json
+
+/node_modules/
+/test-results/
+/playwright-report/
+/allure-results/
+/allure-report/

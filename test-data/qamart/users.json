@@ -1,0 +1,32 @@
+{
+  "defaultUserKey": "andi",
+  "accounts": {
+    "andi": {
+      "email": "andi@pos.test",
+      "passwordEnv": "QA_MART_TEST_PASSWORD",
+      "expectedDisplayName": "Andi Pratama",
+      "role": "cashier",
+      "status": "active"
+    },
+    "budi": {
+      "email": "budi@pos.test",
+      "passwordEnv": "QA_MART_TEST_PASSWORD",
+      "expectedDisplayName": null,
+      "role": "cashier",
+      "status": "active"
+    },
+    "manager": {
+      "email": "manager@pos.test",
+      "passwordEnv": "QA_MART_TEST_PASSWORD",
+      "expectedDisplayName": null,
+      "role": "manager",
+      "status": "active"
+    },
+    "suspended": {
+      "email": "suspended@pos.test",
+      "passwordEnv": "QA_MART_TEST_PASSWORD",
+      "role": "cashier",
+      "status": "suspended"
+    }
+  }
+}

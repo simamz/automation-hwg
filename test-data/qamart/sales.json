@@ -1,0 +1,68 @@
+{
+  "products": {
+    "water": { "sku": "BEV-001", "name": "Mineral Water 600 ml", "unitPrice": 4000 },
+    "tea": { "sku": "BEV-002", "name": "Iced Tea 350 ml", "unitPrice": 5000 },
+    "coffee": { "sku": "BEV-003", "name": "Instant Coffee (10 sachets)", "unitPrice": 25000 },
+    "milk": { "sku": "BEV-004", "name": "UHT Milk 1 L", "unitPrice": 20000 },
+    "detergent": { "unitPrice": 55000 }
+  },
+  "repeatedSku": {
+    "product": "water",
+    "minimumStock": 2,
+    "selections": 2,
+    "expected": { "quantity": 2, "lineTotal": 8000, "total": 8880 }
+  },
+  "adjustCart": {
+    "initialItems": { "water": 2, "tea": 1 },
+    "expected": { "items": { "water": 1 }, "lineTotal": 4000, "subtotal": 4000, "tax": 440, "total": 4440 }
+  },
+  "removeLastItem": {
+    "initialQuantity": 1,
+    "expected": { "subtotal": 0, "total": 0, "canCheckout": false }
+  },
+  "cashCheckout": {
+    "account": "andi",
+    "items": { "water": 1, "detergent": 1 },
+    "cashTendered": 70000,
+    "expected": { "subtotal": 59000, "discount": 0, "tax": 6490, "total": 65490, "change": 4510 }
+  },
+  "nonCashCheckout": {
+    "items": { "water": 1 },
+    "methods": ["Card", "QRIS"],
+    "expected": { "total": 4440 }
+  },
+  "promoCheckout": {
+    "items": { "coffee": 2 },
+    "code": "HEMAT10",
+    "cashTendered": 60000,
+    "expected": { "subtotal": 50000, "discount": 5000, "tax": 4950, "total": 49950 }
+  },
+  "cashCheckoutVariation": {
+    "items": { "water": 3, "milk": 2 },
+    "cashTendered": 60000,
+    "expected": { "subtotal": 52000, "discount": 0, "tax": 5720, "total": 57720, "change": 2280 }
+  },
+  "cashBoundary": {
+    "items": { "water": 1 },
+    "underpaid": 4439,
+    "exact": 4440,
+    "expected": { "total": 4440, "change": 0 }
+  },
+  "stockSale": {
+    "items": { "water": 2, "tea": 1 },
+    "cashTendered": 20000
+  },
+  "historySale": {
+    "items": { "water": 1, "tea": 1 },
+    "cashTendered": 15000
+  },
+  "voidSale": {
+    "items": { "water": 1 },
+    "cashTendered": 10000,
+    "reason": "void transaction"
+  },
+  "switchPaymentMethod": {
+    "initialMethod": "Cash",
+    "finalMethods": ["Card", "QRIS"]
+  }
+}
