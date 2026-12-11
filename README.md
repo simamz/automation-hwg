@@ -1,6 +1,6 @@
 # QA Mart POS Automation
 
-Automation E2E QA Mart POS untuk desktop Chromium menggunakan Playwright Test, JavaScript CommonJS, Page Object Model (POM), dan Allure Report 3. Spec UI dikelompokkan per fitur.
+Automation E2E QA Mart POS untuk desktop Chromium menggunakan Playwright Test, JavaScript CommonJS, dan Page Object Model (POM). Suite mencakup 17 test di 8 file spec, dengan reporter console, Markdown, Playwright HTML, dan Allure Report 3.
 
 ## Setup
 
@@ -16,8 +16,8 @@ Jika `.env` sudah ada, lengkapi secara lokal dengan variabel dari `.env.example`
 
 | Variabel | Penggunaan |
 | --- | --- |
-| `BASE_URL` | URL UI environment uji. Untuk setup lama, `UI_BASE_URL` masih diterima apabila `BASE_URL` kosong. |
-| `API_BASE_URL` | Opsional untuk validasi API setelah URL dan endpoint GET terdokumentasi. |
+| `BASE_URL` atau `UI_BASE_URL` | URL UI assessment. Konfigurasi memilih `BASE_URL` terlebih dahulu dan memakai `UI_BASE_URL` jika kosong. |
+| `API_BASE_URL` | Opsional untuk validasi API yang terdokumentasi di tahap berikutnya. |
 | `QA_MART_TEST_PASSWORD` | Password bersama untuk empat akun assessment. Simpan nilainya di `.env` lokal. |
 
 `test-data/qamart/users.json` menyimpan email, role, status, nama tampilan yang terverifikasi, dan referensi variabel password. Akun default adalah `andi`. `test-data/qamart/sales.json` menyimpan input dan nilai pembanding dari test case, dengan nominal berupa angka rupiah.
@@ -25,10 +25,10 @@ Jika `.env` sudah ada, lengkapi secara lokal dengan variabel dari `.env.example`
 ## Menjalankan test dan membuka report
 
 ```powershell
-# Cek discovery spec login
-npm.cmd run test:spec -- tests/qamart/ui/authentication/login.spec.js --list --reporter=list
+# Lihat daftar test tanpa eksekusi
+npm.cmd test -- --list --reporter=list
 
-# Jalankan semua test atau test login tertentu
+# Jalankan seluruh suite, satu spec, atau satu ID
 npm.cmd test
 npm.cmd run test:spec -- tests/qamart/ui/authentication/login.spec.js
 npm.cmd run test:spec -- tests/qamart/ui/authentication/login.spec.js --grep AUTH-001
@@ -36,15 +36,21 @@ npm.cmd run test:spec -- tests/qamart/ui/checkout/cash-checkout.spec.js
 npm.cmd run test:smoke
 npm.cmd run test:regression
 
-# Setelah ada hasil test
+# Buka Playwright HTML
 npm.cmd run report:html
+
+# Buat dan buka Allure HTML
 npm.cmd run report:generate
 npm.cmd run report:open
 ```
 
-Setiap eksekusi test dengan konfigurasi standar otomatis membuat file Markdown baru di `reports/`. Contoh nama file `qa-mart-pos-2026-12-11_17-30-42-123.md` memakai waktu mulai dalam WIB. Isinya mencakup ringkasan run, judul dan ID test, project, durasi, status, serta langkah, lokasi sumber, dan pesan error untuk test yang gagal. Folder `reports/` diabaikan Git.
+| Output | Lokasi dan cara pakai |
+| --- | --- |
+| Markdown | Setiap eksekusi test dengan konfigurasi standar membuat file baru di `reports/`, termasuk run yang gagal. Format nama `qa-mart-pos-YYYY-MM-DD_HH-mm-ss-SSS.md` memakai waktu mulai dalam WIB. Isinya mencakup ID dan judul test, project, durasi, status, serta step, lokasi sumber, dan pesan error saat gagal. |
+| Playwright HTML | Dibuat otomatis di `playwright-report/`. Buka dengan `npm.cmd run report:html` untuk melihat hasil, langkah test, screenshot, dan trace. |
+| Allure | Hasil mentah masuk ke `allure-results/`. Jalankan `npm.cmd run report:generate` untuk membuat HTML di `allure-report/`. Arsipkan hasil mentah dari run lama sebelum menjalankan test jika ingin report khusus satu run. |
 
-Console dan Playwright HTML menampilkan hasil per test. Allure menampilkan judul yang memuat ID manual dan `test.step()` Given, When, dan Then. Jika report harus mencerminkan satu eksekusi, arsipkan `allure-results/` dari run lama sebelum menjalankan spec. Reporter Allure menambahkan hasil baru ke folder tersebut.
+Folder report dan artefak eksekusi diabaikan Git. Perintah discovery di atas hanya menampilkan daftar test.
 
 ## Struktur project
 
@@ -52,6 +58,7 @@ Console dan Playwright HTML menampilkan hasil per test. Allure menampilkan judul
 | --- | --- |
 | `playwright.config.js` | Project desktop Chromium, batas waktu, reporter, screenshot dan trace. |
 | `src/fixtures/qamart.fixture.js` | Menyediakan Page Object, akun, data, sesi Sale Andi, helper checkout, dan context manager khusus untuk void. Spec Login tetap memulai sesi signed out. |
+| `src/reporters/markdown.reporter.js` | Menulis satu report Markdown per run dengan timestamp WIB. |
 | `test-data/qamart/users.json` | Profil akun dan referensi variabel environment. |
 | `test-data/qamart/sales.json` | Data produk, input, dan expected result yang sudah diketahui. |
 | `src/pages/qamart/ui/` | Page Object untuk login, Sale dan keranjang, pembayaran, struk, dan riwayat. |
@@ -63,7 +70,7 @@ Pindahkan interaksi dari Codegen ke Page Object dan sediakan objeknya melalui `t
 ## Isolasi, eksekusi, dan investigasi
 
 - Gunakan browser context baru per test. AUTH-001 dimulai dari keadaan signed out untuk tiap akun dan mengakhiri sesi sesuai alur manual. Untuk spec lain, sediakan login melalui fixture jika precondition membutuhkannya. Simpan storage state lokal di `playwright/.auth/` jika nanti diperlukan.
-- Setiap skenario menyiapkan prasyaratnya sendiri. CART-002 mengisi keranjangnya sendiri. HIST-001 membuat penjualan dalam alur E2E yang sama atau memakai setup miliknya. Ambil nomor struk aktual saat checkout untuk mencari transaksi yang tepat, termasuk saat dua total identik.
+- Setiap skenario menyiapkan prasyaratnya sendiri. CART-002 mengisi keranjangnya. HIST-001 dan VOID-001 membuat transaksi sendiri dan memakai nomor struk aktual. VOID-001 menyelesaikan penjualan sebagai Andi dan melakukan void dari browser context manager yang terpisah. STK-001 dan VOID-001 membaca stok saat run.
 - Mulai dengan satu worker dan `fullyParallel: false` karena akun dan stok dapat dipakai bersama. Jalankan skenario transaksi secara paralel setelah akun, SKU atau stok, dan state transaksi dapat diisolasi antar-worker.
 - Batas waktu test 30 detik dan assertion 5 detik. Gunakan assertion yang menunggu kondisi UI dan cek screenshot serta trace saat gagal. Saat menyelidiki kegagalan yang berulang, periksa locator, data awal, dan status transaksi sebelum menaikkan timeout. Hindari `waitForTimeout()`.
 - Retry dinonaktifkan karena kegagalan assertion setelah pembayaran dapat menghasilkan transaksi kedua bila skenario diulang. Untuk kegagalan transaksi, periksa dulu apakah struk sudah terbit dan apakah stok telah berubah sebelum menjalankan ulang.
@@ -95,6 +102,17 @@ Path spec di tabel ini relatif terhadap `tests/qamart/ui/`.
 | PAY-003 | QRIS Checkout | `checkout/non-cash-checkout.spec.js` | `@regression @payment @ui` | Planned |
 | PAY-006 | Switch Payment Method | `checkout/switch-payment-method.spec.js` | `@regression @payment @ui` | Planned |
 | HIST-005 | Transaction History | `history/equal-value-sales.spec.js` | `@regression @history @ui` | Planned |
+
+## Hasil verifikasi assessment
+
+Run seluruh suite pada 11 Desember 2026 pukul 18.51 WIB menghasilkan **13 passed dan 4 failed dari 17 test**. Login mencakup satu skenario tambahan validasi format email tanpa ID manual. Status implementasi pada tabel di atas menunjukkan ketersediaan spec. Status eksekusi tiap run tersedia di `reports/`.
+
+| Test yang gagal | Temuan |
+| --- | --- |
+| AUTH-003 · BUG-001 | Akun suspended tetap signed out, tetapi UI hanya menampilkan `Something went wrong.` |
+| PRICE-002 | HEMAT10 pada subtotal Rp50.000 menghasilkan diskon Rp0. Pemeriksaan struk promo belum tercapai. |
+| PAY-005 · BUG-005 | Pembayaran Rp4.439 ditolak sesuai ekspektasi. Pembayaran pas Rp4.440 juga dianggap kurang dan struk tidak terbit. |
+| VOID-001 · BUG-007 | Transaksi berstatus `voided` dan muncul pada filter Voided setelah reload. Stok produk tidak dikembalikan. |
 
 ## Gherkin
 
@@ -181,6 +199,19 @@ Scenario: End a shift and check the previous page
     And kasir harus login kembali untuk mengakses Transactions
 ```
 
+### Product Catalog
+
+**CAT-001**
+
+```gherkin
+Scenario: Find the same product by name and SKU
+  Given Andi membuka Sale dengan kategori All dan melihat BEV-001 serta BEV-002
+    And stok awal BEV-001 dicatat
+  When Andi mencari nama lengkap "Mineral Water 600 ml" lalu mengulang pencarian dengan SKU "BEV-001"
+  Then setiap pencarian hanya menampilkan BEV-001 dengan nama, harga Rp4.000, dan stok yang sesuai kartu awal
+    And BEV-002 tidak ikut tampil
+```
+
 ### Shopping Cart
 
 **CART-001**
@@ -205,6 +236,7 @@ Scenario: Change quantity and remove one line
     And menghapus tea dari keranjang
   Then hanya satu water yang tersisa
     And subtotal adalah Rp4.000
+    And PPN adalah Rp440
     And total adalah Rp4.440
 ```
 
@@ -219,9 +251,22 @@ Scenario: Remove the last item
     And pembayaran tidak dapat dilanjutkan
 ```
 
+### Promotions dan PPN
+
+**PRICE-002**
+
+```gherkin
+Scenario: Apply HEMAT10 at the minimum spend and preserve totals on the receipt
+  Given keranjang berisi dua BEV-003 dengan subtotal Rp50.000
+  When Andi menerapkan HEMAT10
+  Then diskon Rp5.000, PPN Rp4.950, dan total Rp49.950 tampil di ringkasan
+  When Andi menyelesaikan pembayaran tunai
+  Then struk menampilkan diskon, PPN, dan total yang sama
+```
+
 ### Cash Checkout, Receipt, dan Transaction History
 
-PAY-001 dan HIST-001 masing-masing membuat transaksi sendiri. PAY-001 memakai variasi Codegen terbaru dengan tiga water dan dua milk (subtotal Rp52.000, PPN Rp5.720, total Rp57.720, cash Rp60.000, kembali Rp2.280). Gherkin water dan detergent di bawah dipertahankan sebagai referensi workbook awal.
+PAY-001 dan HIST-001 masing-masing membuat transaksi sendiri. PAY-001 menggunakan variasi data Codegen. Workbook awal memakai water dan detergent dengan total Rp65.490 dan kembalian Rp4.510.
 
 **PRICE-001**
 
@@ -240,12 +285,26 @@ Scenario: Calculate tax without a promo
 **PAY-001**
 
 ```gherkin
-Scenario: Complete a cash sale with change
-  Given total water dan detergent termasuk PPN adalah Rp65.490
-  When kasir membayar tunai sebesar Rp70.000
-    And membuka transaksi yang sesuai berdasarkan nomor struk
-  Then struk menampilkan kembalian Rp4.510
-    And riwayat mencatat satu transaksi tunai berstatus selesai sebesar Rp65.490 untuk nomor struk tersebut
+Scenario: Complete a cash sale with change (water and milk variation)
+  Given Andi menambahkan tiga water dan dua milk tanpa promo
+    And subtotal Rp52.000, PPN Rp5.720, dan total Rp57.720
+  When Andi memilih Cash dan memasukkan Rp60.000
+  Then kembalian yang dihitung adalah Rp2.280
+  When Andi menyelesaikan pembayaran
+  Then struk menampilkan nomor struk, total Rp57.720, uang diterima Rp60.000, dan kembalian Rp2.280
+  When Andi membuka transaksi berdasarkan nomor struk
+  Then riwayat menampilkan satu transaksi Cash berstatus completed dengan total Rp57.720
+```
+
+**PAY-005**
+
+```gherkin
+Scenario: Reject cash short by one rupiah and accept exact cash
+  Given Andi memilih Cash untuk satu water dengan total Rp4.440
+  When Andi memasukkan Rp4.439
+  Then checkout ditolak dan struk tidak terbit
+  When Andi memasukkan Rp4.440 dan menekan Pay
+  Then tepat satu transaksi baru tercatat dan struk menunjukkan kembalian Rp0
 ```
 
 **HIST-001**
@@ -258,6 +317,30 @@ Scenario: Reopen a cashier's receipt
     And mencari nomor struk tersebut
     And membuka detail transaksi
   Then nomor struk, kasir, produk, quantity, metode pembayaran, dan total sesuai dengan struk saat checkout
+```
+
+### Stock dan Transaction Void
+
+**STK-001**
+
+```gherkin
+Scenario: Deduct the sold quantity from product stock
+  Given stok awal BEV-001 dan BEV-002 sudah dicatat dan mencukupi
+  When Andi membeli dua BEV-001 dan satu BEV-002
+  Then struk menampilkan quantity sesuai jumlah yang terjual
+  When Andi membuka New sale
+  Then stok BEV-001 berkurang dua dan stok BEV-002 berkurang satu
+```
+
+**VOID-001**
+
+```gherkin
+Scenario: Void a completed transaction and restore the sold stock
+  Given Andi memiliki transaksi completed baru dan sudah mencatat nomor struk serta stok setelah penjualan
+  When manager membuka transaksi berdasarkan nomor struk dan melakukan void dengan alasan "void transaction"
+  Then transaksi yang sama berstatus voided setelah riwayat dimuat ulang
+    And transaksi tersebut muncul dalam filter Voided
+    And stok kembali bertambah sebesar jumlah yang di-void
 ```
 
 ### Card, QRIS, dan Perubahan Metode Pembayaran
